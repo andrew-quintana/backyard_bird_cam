@@ -14,8 +14,8 @@
 # Get parameters from command line
 MAC_USERNAME="$1"
 MAC_IP="$2"
-PHOTOS_DIR="${3:-/home/$(whoami)/bird_cam/data/photos}"  # Use provided directory or default
-MAC_DEST_DIR="~/1Projects/bird_cam/data/remote_photos"  # Destination directory on Mac
+PHOTOS_DIR="${3:-~/backyard_bird_cam/data/photos}"  # Use provided directory or default
+MAC_DEST_DIR="~/1Projects/backyard_bird_cam/data/remote_photos"  # Destination directory on Mac
 
 # Check if required parameters are provided
 if [ -z "$MAC_USERNAME" ] || [ -z "$MAC_IP" ]; then
