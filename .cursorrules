@@ -1,0 +1,7 @@
+# This project uses the new .cursor/rules directory structure
+# Please refer to .cursor/rules/ for all project rules and guidelines
+
+@.cursor/rules/**/*.mdc
+
+# Note: .cursorrules file is deprecated but maintained for backward compatibility
+# Migrate to using .cursor/rules/*.mdc files for better organization and control 

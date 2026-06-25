@@ -1,0 +1,48 @@
+---
+description: 
+globs: 
+alwaysApply: false
+---
+# Backyard Bird Cam Project Standards
+
+## Code Organization
+- Follow a modular architecture with clear separation of concerns
+- Keep files focused and single-responsibility
+- Use appropriate directory structure for different components:
+  - `camera/` for camera control and configuration
+  - `detection/` for bird detection and AI models
+  - `storage/` for photo/video storage management
+  - `ui/` for web interface components
+  - `tests/` for test files
+  - `docs/` for documentation
+
+## Coding Standards
+- Use type hints in Python code
+- Follow PEP 8 guidelines for Python
+- Use TypeScript for frontend development if applicable
+- Document all public functions and classes
+- Write unit tests for new functionality
+
+## Security Guidelines
+- Never hardcode sensitive information
+- Use environment variables for configuration
+- Implement proper input validation
+- Secure camera access and file permissions
+
+## Hardware Integration
+- Document hardware setup and configuration
+- Include pinout diagrams and wiring instructions
+- Test on actual hardware when possible
+- Follow Raspberry Pi best practices
+
+## Documentation
+- Keep README files up to date
+- Document architectural decisions
+- Include examples for complex functionality
+- **Date/Time Documentation**: Always use CLI commands to get current date and time when documenting. Use `date` command for timestamps and `date +"%Y-%m-%d %H:%M:%S"` for formatted timestamps instead of hardcoding dates.
+
+## Photo/Video Management
+- Implement proper file naming conventions with timestamps
+- Use date-based directory structures (YYYYMMDD format)
+- Consider storage capacity and cleanup strategies
+- Maintain metadata for captured media

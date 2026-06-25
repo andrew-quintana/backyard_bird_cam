@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Users/aq_home/1Projects/accessa/insurance_navigator/**)",
+      "Read(//Users/aq_home/1Projects/accessa/insurance_navigator/**)",
+      "Read(//Users/aq_home/1Projects/accessa/insurance_navigator/**)",
+      "Bash(mkdir:*)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

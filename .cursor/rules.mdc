@@ -1,0 +1,34 @@
+version: 1
+policies:
+  - name: "Adjacent-First Context Policy"
+    description: "Mine adjacent components before drafting PRD/RFC/TODO."
+    when:
+      file_globs: ["docs/initiatives/*"]
+    require:
+      - step: "Load indices"
+        action: "read"
+        paths: ["docs/meta/adjacency.json", "docs/knowledge/ADJACENT_INDEX.md"]
+      - step: "Load adjacents from CONTEXT"
+        action: "read-linked-rollups"
+        from: "docs/initiatives/CONTEXT*.md"
+        prefer_rollups: true
+      - step: "Enforce token budget"
+        action: "limit"
+        token_budget:
+          total: 20000
+          allocation: { CONTEXT: 0.40, ROLLUPS: 0.40, CODE_SNIPPETS: 0.20 }
+        overflow_strategy: "keep_interfaces_only"
+guardrails:
+  - name: "NoMegadumps"
+    rule: "Reject >400 lines raw code in context unless explicitly requested."
+  - name: "CiteAdjacency"
+    rule: "PRD/RFC must cite ADJACENT_INDEX rows with dates."
+  - name: "Skip-Checks-When-Isolated"
+    rule: "If CONTEXTXXX.md has 'Isolation: true', allow drafting without adjacency freshness enforcement."
+  - name: "Use-System-Date"
+    rule: "Always use `date +%Y-%m-%d` command to get current date instead of guessing."
+commands:
+  - name: "context:interfaces"
+    run: |
+      jq -r '.components[].code_roots[]' docs/meta/adjacency.json | \
+      xargs -I{} rg -n --glob '{}**/*.{ts,tsx,py,go}' -e 'export interface|export type|def [a-zA-Z0-9_]+\(|class [A-Z]' | head -n 300

@@ -1,0 +1,228 @@
+# Testing Enforcement Rules
+
+## MANDATORY: Hardware and Software Testing
+
+### Testing Requirements (NON-NEGOTIABLE)
+Every feature, bug fix, or configuration change MUST be tested in relevant environments:
+1. **unit** - Isolated component testing
+2. **integration** - System integration testing
+3. **hardware** - Actual hardware testing when applicable
+4. **performance** - Performance and resource usage testing
+
+### Test File Structure (REQUIRED)
+```
+tests/
+├── unit/
+│   ├── test_camera_*.py
+│   ├── test_detection_*.py
+│   └── test_storage_*.py
+├── integration/
+│   ├── test_end_to_end_*.py
+│   └── test_system_*.py
+├── hardware/
+│   ├── test_camera_hardware_*.py
+│   └── test_gpio_*.py
+└── performance/
+    ├── test_detection_speed_*.py
+    └── test_storage_performance_*.py
+```
+
+## Test Patterns (ENFORCED)
+
+### 1. Unit Tests
+```python
+# tests/unit/test_camera_control.py
+import pytest
+from unittest.mock import Mock, patch
+from camera.control import CameraController
+
+class TestCameraController:
+    @pytest.fixture
+    def mock_camera(self):
+        return Mock()
+    
+    def test_camera_initialization(self, mock_camera):
+        controller = CameraController(mock_camera)
+        assert controller.camera is not None
+        assert controller.is_initialized == True
+    
+    def test_capture_photo(self, mock_camera):
+        controller = CameraController(mock_camera)
+        result = controller.capture_photo()
+        assert result.success == True
+        mock_camera.capture.assert_called_once()
+```
+
+### 2. Integration Tests
+```python
+# tests/integration/test_detection_pipeline.py
+import pytest
+from detection.pipeline import DetectionPipeline
+from camera.control import CameraController
+from storage.manager import StorageManager
+
+class TestDetectionPipeline:
+    @pytest.fixture
+    def pipeline(self):
+        return DetectionPipeline()
+    
+    def test_full_detection_workflow(self, pipeline):
+        # Test complete workflow from camera to storage
+        photo = pipeline.capture_photo()
+        detection_result = pipeline.detect_birds(photo)
+        storage_result = pipeline.store_results(photo, detection_result)
+        
+        assert photo is not None
+        assert detection_result.birds_detected >= 0
+        assert storage_result.success == True
+```
+
+### 3. Hardware Tests (when applicable)
+```python
+# tests/hardware/test_camera_hardware.py
+import pytest
+from camera.control import CameraController
+
+@pytest.mark.hardware
+class TestCameraHardware:
+    def test_actual_camera_capture(self):
+        """Test with actual camera hardware - skipped if no hardware available."""
+        try:
+            controller = CameraController()
+            result = controller.capture_photo()
+            assert result.success == True
+            assert result.photo_path.exists()
+        except Exception as e:
+            pytest.skip(f"Hardware not available: {e}")
+```
+
+### 4. Performance Tests
+```python
+# tests/performance/test_detection_performance.py
+import pytest
+import time
+from detection.ai_model import BirdDetectionModel
+
+class TestDetectionPerformance:
+    def test_detection_speed(self):
+        """Ensure detection completes within acceptable time."""
+        model = BirdDetectionModel()
+        test_image = load_test_image()
+        
+        start_time = time.time()
+        result = model.detect_birds(test_image)
+        detection_time = time.time() - start_time
+        
+        assert detection_time < 5.0  # Should complete within 5 seconds
+        assert result is not None
+```
+
+## Test Execution Requirements (ENFORCED)
+
+### 1. Pre-commit Testing
+```bash
+# Run core tests before commit
+pytest tests/unit/ -v
+pytest tests/integration/ -v
+pytest tests/performance/ -v
+# Hardware tests optional for commits
+pytest tests/hardware/ -v -m "not hardware"
+```
+
+### 2. CI/CD Pipeline Testing
+```yaml
+# .github/workflows/test-suite.yml
+name: Comprehensive Testing
+on: [push, pull_request]
+jobs:
+  test-unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - name: Run Unit Tests
+        run: pytest tests/unit/ -v
+  test-integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v2
+      - name: Run Integration Tests
+        run: pytest tests/integration/ -v
+```
+
+## Test Coverage Requirements (ENFORCED)
+
+### 1. Minimum Coverage Requirements
+- **Unit Tests**: 90% of core functionality
+- **Integration Tests**: 100% of critical workflows
+- **Performance Tests**: All performance-critical components
+- **Hardware Tests**: When hardware is available
+
+### 2. Critical Components Coverage
+```python
+# Core components requiring 100% test coverage
+CRITICAL_COMPONENTS = [
+    "camera.control",
+    "detection.ai_model", 
+    "storage.manager",
+    "config.settings"
+]
+```
+
+## Test Validation Patterns (ENFORCED)
+
+### 1. Mock Hardware When Needed
+```python
+@pytest.fixture
+def mock_gpio():
+    with patch('RPi.GPIO') as mock:
+        yield mock
+
+@pytest.fixture  
+def mock_picamera():
+    with patch('picamera.PiCamera') as mock:
+        yield mock
+```
+
+### 2. Test Data Management
+```python
+@pytest.fixture
+def test_image():
+    """Provide consistent test image for detection tests."""
+    return load_image_from_fixtures("test_bird.jpg")
+
+@pytest.fixture
+def temp_storage_dir(tmp_path):
+    """Provide temporary directory for storage tests."""
+    return tmp_path / "test_storage"
+```
+
+## Violation Consequences (ENFORCED)
+
+### Code Review Rejection
+Any code that violates testing requirements will be rejected:
+- Missing unit tests for new functionality
+- Inadequate integration test coverage
+- Performance regressions without tests
+- Hardware integration without proper mocking
+
+### Required Fixes
+Violations must be fixed before code can be merged:
+1. Add missing unit tests
+2. Implement integration tests
+3. Add performance benchmarks
+4. Provide hardware mocking when needed
+5. Update test documentation
+
+## Success Metrics (ENFORCED)
+
+### Testing Coverage
+- 90%+ unit test coverage
+- 100% critical workflow coverage
+- Performance benchmarks for all critical paths
+- Hardware compatibility validation
+
+### Test Quality
+- All tests are deterministic and repeatable
+- Proper mocking of external dependencies
+- Clear test documentation and assertions
+- Consistent test data and fixtures
